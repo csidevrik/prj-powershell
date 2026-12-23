@@ -156,10 +156,15 @@ function Setup-OpenSSHClient {
 # ---------- Catalogo ----------
 function Get-AvailablePackages {
     param([string]$Mode = "FULL")
+    # Version de Python configurable: $env:PYTHON_VERSION = "3.13" (debe existir como Python.Python.<ver> en winget)
+    $pyVer = if ($env:PYTHON_VERSION) { $env:PYTHON_VERSION } else { "3.12" }
     $pkgs = @(
         @{ Id="Git.Git";               Name="Git";              Cmd="git --version";    Critical=$true  },
-        @{ Id="Python.Python.3.12";    Name="Python 3.12";      Cmd="python --version"; Critical=$true  },
-        @{ Id="GoLang.Go";             Name="Go";               Cmd="go version";       Critical=$false }
+        @{ Id="Python.Python.$pyVer";  Name="Python $pyVer";    Cmd="python --version"; Critical=$true  },
+        @{ Id="GoLang.Go";             Name="Go";               Cmd="go version";       Critical=$false },
+        # Rustup instala el toolchain, pero para compilar con el target MSVC hacen falta
+        # los Build Tools de Visual Studio (varios GB). Por eso no es critico.
+        @{ Id="Rustlang.Rustup";       Name="Rust (rustup)";    Cmd="rustc --version";  Critical=$false }
     )
     if ($Mode -eq "ESSENTIAL") { return $pkgs }
     $pkgs += @(
@@ -187,7 +192,7 @@ function Get-InstallOption {
     }
     Log-Box "Installation Preferences" Yellow
     Write-Host "  [1] Full Installation (todos los paquetes)"
-    Write-Host "  [2] Essential Only (Git, Python, Go)"
+    Write-Host "  [2] Essential Only (Git, Python, Go, Rust)"
     Write-Host "  [3] Custom Selection"
     Write-Host "  [4] Mostrar instalados y salir"
     Write-Host ""
